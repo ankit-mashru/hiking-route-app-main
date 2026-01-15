@@ -1,0 +1,172 @@
+<div class="min-h-screen bg-white">
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto px-4 pt-10 pb-6">
+    <button
+      class="mb-4 inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 font-medium text-sm transition-colors"
+      (click)="backToHome()">
+      <span class="text-lg">←</span>
+      Back to Home
+    </button>
+
+    <h1 class="text-4xl font-extrabold text-gray-900 mb-2">
+      <ng-container *ngIf="searchQuery; else allTrailsTitle">
+        Search results for "{{ searchQuery }}"
+      </ng-container>
+      <ng-template #allTrailsTitle>All Trails</ng-template>
+    </h1>
+
+    <p class="text-gray-500 text-sm font-medium">
+      Found {{ trailsCountLabel() }}
+    </p>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 pb-16">
+    <!-- Filters -->
+    <div class="bg-white rounded-lg border border-gray-100 p-4 mb-8 shadow-sm">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Difficulty -->
+        <div>
+          <label class="block mb-2 font-medium text-gray-700 text-sm">Difficulty</label>
+          <div class="relative">
+            <select
+              class="w-full h-12 rounded-lg border border-gray-200 bg-gray-50 px-4 outline-none focus:ring-2 focus:ring-indigo-500 appearance-none text-gray-700 font-medium"
+              [(ngModel)]="difficultyFilter" (change)="applyFilters()">
+              <option value="all">All Levels</option>
+              <option value="Easy">Easy</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Hard">Hard</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sort By -->
+        <div>
+          <label class="block mb-2 font-medium text-gray-700 text-sm">Sort By</label>
+          <div class="relative">
+            <select
+              class="w-full h-12 rounded-lg border border-gray-200 bg-gray-50 px-4 outline-none focus:ring-2 focus:ring-indigo-500 appearance-none text-gray-700 font-medium"
+              [(ngModel)]="sortBy" (change)="applyFilters()">
+              <option value="rating">Highest Rated</option>
+              <option value="distance">Shortest Distance</option>
+              <option value="elevation">Most Elevation</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    @if (filteredAndSortedTrails.length === 0) {
+    <div class="text-center py-16">
+      <p class="text-gray-500 mb-4 text-lg">
+        No trails found matching your criteria
+      </p>
+      <button class="h-11 px-6 rounded-md bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition"
+        (click)="backToHome()">
+        Return to Home
+      </button>
+    </div>
+    }
+    @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      @for (trail of filteredAndSortedTrails; track $index) {
+      <div
+        class="group cursor-pointer bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col md:flex-row h-full md:h-64"
+        (click)="openTrail(trail.id)">
+        <!-- Image Section -->
+        <div class="md:w-5/12 relative h-48 md:h-full overflow-hidden">
+          <img [src]="trail.ImgUrl || 'assets/placeholder.jpg'" [alt]="trail.name"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div class="absolute top-3 right-3">
+            <span
+              class="text-xs font-bold px-2 py-1 rounded bg-white/90 text-gray-800 shadow-sm uppercase tracking-wide"
+              [ngClass]="{
+                            'text-green-600': trail.difficulty === 'Easy',
+                            'text-blue-600': trail.difficulty === 'Moderate',
+                            'text-red-600': trail.difficulty === 'Hard'
+                        }">
+              {{ trail.difficulty }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="md:w-7/12 p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-xl font-bold text-gray-900 mb-1">{{ trail.name }}</h3>
+            <p class="text-gray-500 text-sm flex items-center gap-1 mb-4">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              {{ trail.location }}
+            </p>
+
+            <p class="text-gray-600 text-sm line-clamp-3 mb-4 leading-relaxed">
+              {{ trail.description || 'A beautiful trail waiting for you to explore.' }}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-sm mt-auto">
+            <div>
+              <span class="text-gray-400 block text-xs uppercase tracking-wider">Distance</span>
+              <span class="font-semibold text-gray-900 flex items-center gap-1">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+                {{ trail.long }} mi
+              </span>
+            </div>
+            <div>
+              <span class="text-gray-400 block text-xs uppercase tracking-wider">Duration</span>
+              <span class="font-semibold text-gray-900 flex items-center gap-1">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                {{ trail.lat }} hours
+              </span>
+            </div>
+            <div>
+              <span class="text-gray-400 block text-xs uppercase tracking-wider">Elevation</span>
+              <span class="font-semibold text-gray-900 flex items-center gap-1">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                </svg>
+                {{ trail.elevation || '1200' }} ft
+              </span>
+            </div>
+            <div>
+              <span class="text-gray-400 block text-xs uppercase tracking-wider">Rating</span>
+              <span class="font-semibold text-gray-900 flex items-center gap-1">
+                <svg class="w-4 h-4 text-yellow-400 fill-current" viewBox="0 0 24 24">
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z">
+                  </path>
+                </svg>
+                {{ trail.rating || '4.8' }} <span class="text-gray-400 font-normal">({{ trail.reviews || 342 }})</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+    }
+
+  </div>
+</div>

@@ -1,0 +1,141 @@
+<div class="min-h-screen bg-white">
+  <!-- Hero Section -->
+  <div class="relative h-[600px] w-full bg-gray-900">
+    <!-- Background Image with Overlay -->
+    <img
+      src="https://images.unsplash.com/photo-1603475429038-44361bcde123?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb3VudGFpbiUyMGhpa2luZyUyMHRyYWlsfGVufDF8fHx8MTc2NjYzMDU4OHww&ixlib=rb-4.1.0&q=80&w=1920"
+      alt="Mountain trail" class="absolute inset-0 w-full h-full object-cover opacity-60" />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10"></div>
+
+    <!-- Top Right Nav -->
+    <div class="absolute top-6 right-6 z-20 flex gap-4">
+      <button [routerLink]="['/login']"
+        class="bg-white text-gray-900 font-bold py-2.5 px-6 rounded-lg hover:bg-gray-50 transition shadow-lg">
+        Login
+      </button>
+      <button [routerLink]="['/register']"
+        class="bg-indigo-600 text-white font-bold py-2.5 px-6 rounded-lg hover:bg-indigo-700 transition shadow-lg">
+        Sign Up
+      </button>
+    </div>
+
+    <!-- Centered Content -->
+    <div class="absolute inset-0 flex flex-col items-center justify-center px-4 z-10 text-center">
+      <!-- Mountain Icon -->
+      <div class="mb-4">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3l4 8 5-5 5 15H2L8 3z"></path>
+        </svg>
+      </div>
+
+      <h1 class="text-white text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+        Discover Your Next Adventure
+      </h1>
+
+      <p class="text-gray-200 text-lg md:text-xl max-w-2xl mb-12 font-medium">
+        Explore thousands of hiking trails across the country. Find the perfect trail for your skill level and
+        preferences.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="relative w-full max-w-2xl">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <input type="text" [(ngModel)]="searchQuery" (keydown)="onEnterKey($event)"
+          class="block w-full pl-12 pr-40 py-4 rounded-lg bg-white border-none text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 text-base shadow-xl"
+          placeholder="Search by trail name, location, or difficulty...">
+        <button (click)="handleSearch()"
+          class="absolute right-2 top-2 bottom-2 bg-green-800 hover:bg-green-900 text-white font-medium py-2 px-6 rounded-md transition-colors">
+          Search Trails
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Section -->
+  <div class="max-w-7xl mx-auto px-4 md:px-8 pb-16">
+
+    <!-- Stats Cards Row (Overlapping Hero) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 -mt-16 relative z-20 mb-16">
+      <!-- Card 1 -->
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col justify-center h-32">
+        <h3 class="text-lg font-bold text-gray-900">6+ Trails</h3>
+        <p class="text-gray-500 text-sm">Curated hiking experiences</p>
+      </div>
+      <!-- Card 2 -->
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col justify-center h-32">
+        <h3 class="text-lg font-bold text-gray-900">All Skill Levels</h3>
+        <p class="text-gray-500 text-sm">From easy walks to challenging climbs</p>
+      </div>
+      <!-- Card 3 -->
+      <div class="bg-white rounded-xl shadow-lg p-6 flex flex-col justify-center h-32">
+        <h3 class="text-lg font-bold text-gray-900">Detailed Info</h3>
+        <p class="text-gray-500 text-sm">Elevation, distance, and more</p>
+      </div>
+    </div>
+
+    <!-- Popular Trails Section -->
+    <div class="flex items-center gap-2 mb-8">
+      <svg class="w-6 h-6 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+        <polyline points="17 6 23 6 23 12"></polyline>
+      </svg>
+      <h2 class="text-2xl font-bold text-gray-900">Popular Trails</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (trail of featuredTrails; track $index) {
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+        (click)="openTrail(trail.id)">
+        <!-- Card Image -->
+        <div class="relative h-48 w-full">
+          <img [src]="trail.ImgUrl || 'assets/placeholder.jpg'" [alt]="trail.name" class="w-full h-full object-cover">
+          <div class="absolute top-3 right-3">
+            <span [ngClass]="difficultyBadgeClass(trail.difficulty)"
+              class="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+              {{ trail.difficulty }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Card Content -->
+        <div class="p-5">
+          <h3 class="text-lg font-bold text-gray-900 mb-1">{{ trail.name }}</h3>
+          <p class="text-gray-500 text-sm mb-6">{{ trail.location }}</p>
+
+          <div class="flex items-center justify-between text-sm text-gray-600 border-t border-gray-100 pt-4">
+            <div class="flex text-center gap-8 w-full">
+              <div class="flex-1 text-left">
+                <span class="block">{{ trail.long }} mi</span>
+              </div>
+              <div class="flex-1 text-center">
+                <span class="block">{{ trail.lat }} hours</span>
+              </div>
+              <div class="flex-1 text-right flex items-center justify-end gap-1">
+                <span class="text-yellow-400">★</span>
+                <span>{{ trail.rating || '4.8' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <div class="flex justify-center mt-12">
+      <button (click)="viewAllTrails()"
+        class="bg-white border border-gray-200 text-gray-700 font-medium py-3 px-8 rounded-lg hover:bg-gray-50 transition shadow-sm">
+        View All Trails
+      </button>
+    </div>
+
+  </div>
+</div>
